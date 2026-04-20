@@ -1,0 +1,21 @@
+services:
+  traefik:
+    image: traefik:v3.6
+    container_name: apex-gateway
+    command:
+      - "--api.insecure=true" # Access dashboard at :8080
+      - "--providers.docker=true" # Watch Docker for new containers
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "10000:80" # Public entry point (Port 10000)
+      - "8081:8080" # Traefik Dashboard
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro" # Required to see containers
+    networks:
+      - apex-internal
+
+networks:
+  apex-internal:
+    external: true
+    name: apex-internal
